@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
-<title>우리 가계부</title>
-<meta name="description" content="다라니와 미선, 둘이 함께 쓰는 우리 가계부">
+<title>아껴쓰자!!!</title>
+<meta name="description" content="남편과 마눌, 둘이 함께 쓰는 가계부 아껴쓰자!!!">
 <meta name="theme-color" content="#FBF6F0">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="우리 가계부">
+<meta name="apple-mobile-web-app-title" content="아껴쓰자!!!">
 <style>
   :root{
     --bg:#FBF6F0;
@@ -59,10 +59,10 @@
     backdrop-filter:saturate(140%) blur(8px);
   }
   .brand{
-    display:flex;align-items:center;justify-content:center;gap:7px;
-    font-size:13px;font-weight:700;color:var(--sub);letter-spacing:0.02em;margin-bottom:8px;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    font-size:17px;font-weight:800;color:#B4653C;letter-spacing:-0.03em;margin-bottom:10px;
   }
-  .brand .paw{font-size:14px;filter:saturate(.8)}
+  .brand .paw{font-size:16px;filter:saturate(.85)}
   .month-nav{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:14px}
   .month-nav .mlabel{
     min-width:150px;text-align:center;font-size:20px;font-weight:800;letter-spacing:-0.02em;
@@ -114,11 +114,11 @@
     font-weight:700;font-size:15px;color:var(--ink-soft);transition:all .16s ease;
   }
   .author .dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;background:#C9B8A6}
-  .author[data-author="다라니"] .dot{background:#E8795B}
-  .author[data-author="미선"] .dot{background:#7FA8C9}
+  .author[data-author="남편"] .dot{background:#E8795B}
+  .author[data-author="마눌"] .dot{background:#7FA8C9}
   .author.on{background:#fff;box-shadow:0 2px 10px rgba(133,96,62,.10);color:var(--ink)}
-  .author[data-author="다라니"].on{border-color:#F0AE90;background:#FFF8F4}
-  .author[data-author="미선"].on{border-color:#A9C6DF;background:#F7FBFF}
+  .author[data-author="남편"].on{border-color:#F0AE90;background:#FFF8F4}
+  .author[data-author="마눌"].on{border-color:#A9C6DF;background:#F7FBFF}
   .author.on .dot{transform:scale(1.06)}
 
   /* 금액 */
@@ -147,6 +147,34 @@
   .chip:active{transform:scale(.96)}
   .chip.on{background:var(--expense-soft);border-color:#F8C9B8;color:#C9573A;font-weight:700}
   .chip.on.income{background:var(--income-soft);border-color:#BFE1D1;color:#3B8367}
+
+  /* 2단 카테고리(대분류 → 세부) */
+  .subcats{
+    max-height:0;opacity:0;overflow:hidden;margin-top:0;
+    transition:max-height .3s cubic-bezier(.32,.72,0,1),opacity .24s ease,margin-top .3s cubic-bezier(.32,.72,0,1);
+  }
+  .subcats.open{max-height:190px;opacity:1;margin-top:12px}
+  .subcats-inner{border-top:1px dashed #EADCCB;padding-top:11px}
+  .sub-label{font-size:12px;font-weight:700;color:var(--sub);margin:0 0 8px 2px;letter-spacing:0}
+  .sub-label b{color:#C4653B;font-weight:800}
+  .subchips{display:flex;flex-wrap:wrap;gap:7px}
+  .subchip{
+    padding:8px 13px;border-radius:999px;background:#FFF9F3;border:1.5px solid #EFE0D0;
+    font-size:13.5px;font-weight:700;color:var(--ink-soft);white-space:nowrap;
+    transition:transform .12s ease,background .18s,border-color .18s,color .18s;
+  }
+  .subchip:active{transform:scale(.95)}
+  .subchip.on{
+    background:linear-gradient(135deg,#FFE9DB,#FDDFCC);border-color:#F0B896;color:#B85C33;
+    box-shadow:0 2px 8px rgba(232,121,91,.14);font-weight:800;
+  }
+  .subcats.open .subchip{animation:subpop .28s cubic-bezier(.32,.72,0,1) both}
+  .subcats.open .subchip:nth-child(1){animation-delay:.02s}
+  .subcats.open .subchip:nth-child(2){animation-delay:.06s}
+  .subcats.open .subchip:nth-child(3){animation-delay:.1s}
+  .subcats.open .subchip:nth-child(4){animation-delay:.14s}
+  .subcats.open .subchip:nth-child(5){animation-delay:.18s}
+  @keyframes subpop{from{opacity:0;transform:translateY(-6px) scale(.94)}to{opacity:1;transform:none}}
 
   /* 세그먼트 */
   .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#F3E9DE;border-radius:13px;padding:3px}
@@ -254,6 +282,22 @@
   .rank .pc{color:var(--sub);font-weight:700;font-size:12px;width:34px;text-align:right;flex:0 0 auto}
   .rank .am{font-weight:800;font-size:12.5px;width:62px;text-align:right;white-space:nowrap;flex:0 0 auto;letter-spacing:-0.02em}
 
+  /* 세부 카테고리 통계 */
+  .substat{margin-top:14px;padding-top:13px;border-top:1px dashed #EADCCB}
+  .substat-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}
+  .substat-head .sn{font-size:13px;font-weight:800;color:var(--ink)}
+  .substat-head .sn .tag{display:inline-block;margin-right:5px;font-size:10.5px;font-weight:800;color:#B4653C;background:#FDEBE0;border-radius:6px;padding:1.5px 6px;vertical-align:1px}
+  .substat-head .st{font-size:11.5px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .subbar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#F5EDE4;margin-bottom:11px}
+  .subbar .sg{height:100%;transition:width .4s ease}
+  .subrows{display:flex;flex-direction:column;gap:6px}
+  .srow{display:flex;align-items:center;gap:7px;font-size:12.5px}
+  .srow .dot{width:9px;height:9px;border-radius:3px;flex:0 0 auto}
+  .srow .nm{flex:1;min-width:0;color:var(--ink-soft);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .srow .pc{color:var(--sub);font-weight:700;font-size:11.5px;width:32px;text-align:right;flex:0 0 auto}
+  .srow .am{font-weight:800;font-size:12px;width:66px;text-align:right;white-space:nowrap;flex:0 0 auto;letter-spacing:-0.02em}
+  .srow.zero .nm,.srow.zero .am,.srow.zero .pc{color:#C0B3A5}
+
   .chart{width:100%;height:auto;display:block;overflow:visible}
   .chart .axis{font-size:9px;fill:#A99A8C;font-weight:600}
 
@@ -316,7 +360,7 @@
 <body>
 
 <header class="app">
-    <div class="brand"><span class="paw">🐾</span>다라니 &amp; 미선의 우리 가계부</div>
+    <div class="brand"><span class="paw">🐾</span>아껴쓰자!!!</div>
   <div class="month-nav">
     <button class="mbtn" id="prevMonth" aria-label="이전 달">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
@@ -344,8 +388,8 @@
     <div class="card">
       <div class="card-title">누가 기록하나요?</div>
       <div class="author-row" id="authorRow">
-        <button class="author on" data-author="다라니"><span class="dot">다</span>다라니</button>
-        <button class="author" data-author="미선"><span class="dot">미</span>미선</button>
+        <button class="author on" data-author="남편"><span class="dot">남</span>남편</button>
+        <button class="author" data-author="마눌"><span class="dot">마</span>마눌</button>
       </div>
     </div>
 
@@ -366,6 +410,12 @@
     <div class="card">
       <div class="card-title">카테고리</div>
       <div class="chips" id="categoryChips"></div>
+      <div class="subcats" id="subCategoryWrap">
+        <div class="subcats-inner">
+          <div class="sub-label" id="subCategoryLabel">식비 세부</div>
+          <div class="subchips" id="subCategoryChips"></div>
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -397,8 +447,8 @@
     <div class="tools">
       <div class="filter-row" id="authorFilter">
         <button class="chip on" data-f="전체">전체</button>
-        <button class="chip" data-f="다라니">다라니</button>
-        <button class="chip" data-f="미선">미선</button>
+        <button class="chip" data-f="남편">남편</button>
+        <button class="chip" data-f="마눌">마눌</button>
       </div>
       <div class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -420,8 +470,8 @@
       <div class="card-title">작성자별 지출</div>
       <div class="share"><div class="s1" id="shareA" style="width:50%"></div><div class="s2" id="shareB" style="width:50%"></div></div>
       <div class="share-legend">
-        <span>다라니 <b id="shareATxt">0원</b></span>
-        <span><b id="shareBTxt">0원</b> 미선</span>
+        <span>남편 <b id="shareATxt">0원</b></span>
+        <span><b id="shareBTxt">0원</b> 마눌</span>
       </div>
     </div>
 
@@ -469,6 +519,12 @@
   <div class="card">
     <div class="card-title">카테고리</div>
     <div class="chips" id="editCategoryChips"></div>
+    <div class="subcats" id="editSubCategoryWrap">
+      <div class="subcats-inner">
+        <div class="sub-label" id="editSubCategoryLabel">식비 세부</div>
+        <div class="subchips" id="editSubCategoryChips"></div>
+      </div>
+    </div>
   </div>
   <div class="card">
     <div class="card-title">결제수단</div>
@@ -500,14 +556,17 @@
   var SUPABASE_KEY = 'sb_publishable_a-ogQ450E5hwXlzJ1Jd21A_f4nTDwNn';
   var TABLE = 'budget_entries';
 
-  var EXPENSE_CATS = ['식비','카페/간식','생활/마트','반려동물','교통/주유','쇼핑','의료/건강','고정비','선물/경조사','기타'];
+  var EXPENSE_CATS = ['식비','생필품','아기','공과금','남편단독','마눌단독','기타'];
   var INCOME_CATS  = ['월급','부수입','용돈','기타수입'];
+  /* 대분류 → 세부 카테고리. 저장은 '식비 > 마트' 형태로 해서 기존 category 컬럼과 호환합니다. */
+  var SUBCATS = { '식비': ['마트','배달','외식','술'] };
   var PAYMENTS = ['카드','현금','이체'];
   var EMOJI = {
-    '식비':'🍚','카페/간식':'☕','생활/마트':'🛒','반려동물':'🐶','교통/주유':'🚌',
-    '쇼핑':'🛍️','의료/건강':'💊','고정비':'🏠','선물/경조사':'🎁','기타':'📌',
+    '식비':'🍚','생필품':'🧴','아기':'👶','공과금':'💡','남편단독':'👨','마눌단독':'👩','기타':'📌',
+    '마트':'🛒','배달':'🛵','외식':'🍽️','술':'🍺',
     '월급':'💰','부수입':'💸','용돈':'👛','기타수입':'✨'
   };
+  var SUB_PALETTE = ['#E8795B','#F0A868','#D9B45B','#A48CC4','#7BA6C4','#8FB08A'];
   var PALETTE = ['#E8795B','#F0A868','#D9B45B','#8FB08A','#7BA6C4','#A48CC4','#D98BA5','#9BB0A0','#C0A98E','#BCB2A8'];
   var WEEK = ['일','월','화','수','목','금','토'];
 
@@ -518,9 +577,10 @@
     entries: [],
     loading: false,
     error: null,
-    author: '다라니',
+    author: '남편',
     type: 'expense',
     category: '식비',
+    sub: '마트',
     payment: '카드',
     amount: 0,
     date: '',
@@ -623,7 +683,7 @@
       if (e.type === 'income') inc += e.amount;
       else {
         exp += e.amount;
-        if (e.author === '미선') b += e.amount; else a += e.amount;
+        if (e.author === '마눌') b += e.amount; else a += e.amount;
       }
     });
     return { exp: exp, inc: inc, bal: inc - exp, a: a, b: b };
@@ -643,6 +703,18 @@
   /* ───────── 입력 탭 ───────── */
   function catsFor(type){ return type === 'income' ? INCOME_CATS : EXPENSE_CATS; }
 
+  /* ── 2단 카테고리 도우미 ── */
+  function defaultSub(main){ var l = SUBCATS[main]; return l && l.length ? l[0] : ''; }
+  function catValue(main, sub){ return (SUBCATS[main] && sub) ? main + ' > ' + sub : main; }
+  function splitCat(raw){
+    var s = String(raw == null ? '' : raw).trim();
+    var i = s.indexOf('>');
+    if (i === -1) return { main: s || '기타', sub: '' };
+    return { main: s.slice(0, i).trim() || '기타', sub: s.slice(i + 1).trim() };
+  }
+  function catLabel(main, sub){ return sub ? main + ' · ' + sub : main; }
+  function catEmoji(main, sub){ return EMOJI[sub] || EMOJI[main] || '📌'; }
+
   function renderTypeToggle(){
     var nodes = $('typeToggle').querySelectorAll('button');
     for (var i = 0; i < nodes.length; i++){
@@ -656,11 +728,33 @@
   function renderCategoryChips(){
     var box = $('categoryChips');
     var cats = catsFor(state.type);
-    if (cats.indexOf(state.category) === -1) state.category = cats[0];
+    if (cats.indexOf(state.category) === -1){ state.category = cats[0]; state.sub = defaultSub(state.category); }
     box.innerHTML = cats.map(function(c){
       var on = c === state.category;
       return '<button class="chip' + (on ? ' on' : '') + (state.type === 'income' ? ' income' : '') + '" data-cat="' + esc(c) + '">' + (EMOJI[c] ? EMOJI[c] + ' ' : '') + esc(c) + '</button>';
     }).join('');
+    renderSubChips();
+  }
+
+  function renderSubChips(){
+    var wrap = $('subCategoryWrap'), box = $('subCategoryChips'), label = $('subCategoryLabel');
+    var subs = state.type === 'expense' ? SUBCATS[state.category] : null;
+    if (!subs || !subs.length){
+      wrap.classList.remove('open');
+      box.innerHTML = '';
+      return;
+    }
+    if (subs.indexOf(state.sub) === -1) state.sub = subs[0];
+    label.innerHTML = '<b>' + esc(state.category) + '</b> 세부';
+    box.innerHTML = subs.map(function(s){
+      return '<button class="subchip' + (s === state.sub ? ' on' : '') + '" data-sub="' + esc(s) + '">' + (EMOJI[s] ? EMOJI[s] + ' ' : '') + esc(s) + '</button>';
+    }).join('');
+    wrap.classList.add('open');
+  }
+
+  function markSub(box, value){
+    var nodes = box.querySelectorAll('[data-sub]');
+    for (var i = 0; i < nodes.length; i++) nodes[i].classList.toggle('on', nodes[i].getAttribute('data-sub') === value);
   }
 
   function renderAuthor(){
@@ -727,12 +821,14 @@
         (g.exp ? '<span class="sum">지출 ' + won(g.exp) + '</span>' : (g.inc ? '<span class="sum" style="color:var(--income)">수입 ' + won(g.inc) + '</span>' : '')) +
         '</div>';
       var items = g.items.map(function(e){
-        var who = e.author === '미선' ? '<span class="who b">미선</span>' : '<span class="who a">다라니</span>';
-        var title = (e.description && String(e.description).trim()) ? e.description : (e.category || '기록');
-        var meta = (EMOJI[e.category] || '') + ' ' + esc(e.category || '기타') + ' · ' + esc(e.payment_method || '-');
+        var who = e.author === '마눌' ? '<span class="who b">마눌</span>' : '<span class="who a">남편</span>';
+        var pc = splitCat(e.category);
+        var label = catLabel(pc.main, pc.sub);
+        var title = (e.description && String(e.description).trim()) ? e.description : label;
+        var meta = catEmoji(pc.main, pc.sub) + ' ' + esc(label) + ' · ' + esc(e.payment_method || '-');
         var sign = e.type === 'income' ? '+' : '−';
         return '<button class="item ' + (e.type === 'income' ? 'income' : 'expense') + '" data-id="' + e.id + '">' +
-          '<span class="emoji">' + (EMOJI[e.category] || '📌') + '</span>' +
+          '<span class="emoji">' + catEmoji(pc.main, pc.sub) + '</span>' +
           '<span class="body"><span class="t">' + esc(title) + '</span><span class="m">' + who + meta + '</span></span>' +
           '<span class="amt">' + sign + fmt(e.amount) + '원</span>' +
         '</button>';
@@ -764,15 +860,15 @@
 
   function renderCategoryStats(){
     var box = $('categoryStats');
-    var map = {};
-    var total = 0;
+    var mainMap = {}, subMap = {}, total = 0;
     state.entries.forEach(function(e){
       if (e.type === 'income') return;
-      var c = e.category || '기타';
-      map[c] = (map[c] || 0) + e.amount;
+      var pc = splitCat(e.category);
+      mainMap[pc.main] = (mainMap[pc.main] || 0) + e.amount;
+      if (pc.sub) subMap[pc.main + '|' + pc.sub] = (subMap[pc.main + '|' + pc.sub] || 0) + e.amount;
       total += e.amount;
     });
-    var list = Object.keys(map).map(function(k){ return { c: k, v: map[k] }; }).sort(function(x, y){ return y.v - x.v; });
+    var list = Object.keys(mainMap).map(function(k){ return { c: k, v: mainMap[k] }; }).sort(function(x, y){ return y.v - x.v; });
 
     if (!list.length){
       box.innerHTML = '<div class="empty" style="padding:26px 8px"><div class="art">📊</div><div class="t">지출 내역이 없어요</div><div class="s">기록을 남기면 카테고리 통계가 보여요</div></div>';
@@ -795,12 +891,40 @@
         '<span class="nm">' + esc(o.c) + '</span><span class="pc numfont">' + pc + '%</span><span class="am numfont">' + fmt(o.v) + '원</span></div>';
     }).join('');
 
+    // 세부 카테고리(식비 등 SUBCATS가 있는 대분류) 막대
+    var extra = Object.keys(SUBCATS).map(function(main){
+      var mainTotal = mainMap[main] || 0;
+      if (!mainTotal) return '';
+      var subs = [];
+      SUBCATS[main].forEach(function(s){ if (subs.indexOf(s) === -1) subs.push(s); });
+      Object.keys(subMap).forEach(function(k){
+        var p = k.split('|');
+        if (p[0] === main && subs.indexOf(p[1]) === -1) subs.push(p[1]);
+      });
+      var bars = '', srows = '';
+      subs.forEach(function(s, i){
+        var v = subMap[main + '|' + s] || 0;
+        var color = SUB_PALETTE[i % SUB_PALETTE.length];
+        var wpct = mainTotal ? (v / mainTotal * 100) : 0;
+        if (v > 0) bars += '<div class="sg" style="width:' + wpct.toFixed(2) + '%;background:' + color + '"></div>';
+        srows += '<div class="srow' + (v ? '' : ' zero') + '"><span class="dot" style="background:' + color + '"></span>' +
+          '<span class="nm">' + (EMOJI[s] ? EMOJI[s] + ' ' : '') + esc(s) + '</span>' +
+          '<span class="pc numfont">' + Math.round(wpct) + '%</span>' +
+          '<span class="am numfont">' + fmt(v) + '원</span></div>';
+      });
+      return '<div class="substat">' +
+        '<div class="substat-head"><span class="sn"><span class="tag">세부</span>' + esc(main) + '</span>' +
+        '<span class="st numfont">' + fmt(mainTotal) + '원</span></div>' +
+        '<div class="subbar">' + bars + '</div><div class="subrows">' + srows + '</div></div>';
+    }).join('');
+
     box.innerHTML = '<div class="donut-wrap">' +
       '<div class="donut"><svg viewBox="0 0 132 132">' +
         '<circle cx="66" cy="66" r="' + R + '" fill="none" stroke="#F5EDE4" stroke-width="18"></circle>' + segs +
       '</svg><div class="center"><span class="k">총 지출</span><span class="v numfont">' + fmt(total) + '원</span></div></div>' +
       '<div class="rank">' + rows + '</div></div>' +
-      (list.length > 6 ? '<div style="text-align:center;font-size:11.5px;color:var(--sub);margin-top:8px">외 ' + (list.length - 6) + '개 카테고리</div>' : '');
+      (list.length > 6 ? '<div style="text-align:center;font-size:11.5px;color:var(--sub);margin-top:8px">외 ' + (list.length - 6) + '개 카테고리</div>' : '') +
+      extra;
   }
 
   function renderDailyStats(){
@@ -894,7 +1018,7 @@
     var payload = {
       date: state.date,
       type: state.type,
-      category: state.category,
+      category: catValue(state.category, state.sub),
       description: ($('memo').value || '').trim(),
       amount: state.amount,
       payment_method: state.payment,
@@ -929,11 +1053,13 @@
     var e = null;
     for (var i = 0; i < state.entries.length; i++) if (String(state.entries[i].id) === String(id)) { e = state.entries[i]; break; }
     if (!e) return;
+    var pc = splitCat(e.category);
     state.editing = {
       id: e.id,
       type: e.type,
       amount: e.amount,
-      category: e.category || '기타',
+      cat: pc.main,
+      sub: pc.sub || defaultSub(pc.main),
       payment_method: e.payment_method || '카드',
       date: e.date,
       description: e.description || '',
@@ -963,17 +1089,35 @@
     $('editAmount').value = ed.amount ? fmt(ed.amount) : '';
 
     var cats = catsFor(ed.type);
-    if (cats.indexOf(ed.category) === -1) ed.category = cats[0];
+    if (cats.indexOf(ed.cat) === -1) cats = [ed.cat].concat(cats); // 예전 카테고리도 그대로 보이게
     $('editCategoryChips').innerHTML = cats.map(function(c){
-      return '<button class="chip' + (c === ed.category ? ' on' : '') + (ed.type === 'income' ? ' income' : '') + '" data-cat="' + esc(c) + '">' + (EMOJI[c] ? EMOJI[c] + ' ' : '') + esc(c) + '</button>';
+      return '<button class="chip' + (c === ed.cat ? ' on' : '') + (ed.type === 'income' ? ' income' : '') + '" data-cat="' + esc(c) + '">' + (EMOJI[c] ? EMOJI[c] + ' ' : '') + esc(c) + '</button>';
     }).join('');
+    renderEditSubChips();
 
     var ps = $('editPaymentSeg').querySelectorAll('button');
     for (var j = 0; j < ps.length; j++) ps[j].classList.toggle('on', ps[j].getAttribute('data-pay') === ed.payment_method);
 
     $('editDate').value = ed.date;
     $('editMemo').value = ed.description;
-    $('editMeta').textContent = (ed.author === '미선' ? '미선' : '다라니') + '님이 기록한 내역';
+    $('editMeta').textContent = (ed.author === '마눌' ? '마눌' : '남편') + '이 기록한 내역';
+  }
+
+  function renderEditSubChips(){
+    var ed = state.editing;
+    var wrap = $('editSubCategoryWrap'), box = $('editSubCategoryChips'), label = $('editSubCategoryLabel');
+    var subs = (ed && ed.type === 'expense') ? SUBCATS[ed.cat] : null;
+    if (!subs || !subs.length){
+      wrap.classList.remove('open');
+      box.innerHTML = '';
+      return;
+    }
+    if (subs.indexOf(ed.sub) === -1) ed.sub = defaultSub(ed.cat);
+    label.innerHTML = '<b>' + esc(ed.cat) + '</b> 세부';
+    box.innerHTML = subs.map(function(s){
+      return '<button class="subchip' + (s === ed.sub ? ' on' : '') + '" data-sub="' + esc(s) + '">' + (EMOJI[s] ? EMOJI[s] + ' ' : '') + esc(s) + '</button>';
+    }).join('');
+    wrap.classList.add('open');
   }
 
   function saveEdit(){
@@ -983,7 +1127,7 @@
     var body = {
       date: $('editDate').value || ed.date,
       type: ed.type,
-      category: ed.category,
+      category: catValue(ed.cat, ed.sub),
       description: ($('editMemo').value || '').trim(),
       amount: ed.amount,
       payment_method: ed.payment_method
@@ -1041,6 +1185,7 @@
       if (!b) return;
       state.type = b.getAttribute('data-type');
       state.category = catsFor(state.type)[0];
+      state.sub = defaultSub(state.category);
       renderTypeToggle();
       renderCategoryChips();
     });
@@ -1074,12 +1219,21 @@
       amountEl.focus();
     });
 
-    // 카테고리
+    // 카테고리 (대분류 → 세부)
     $('categoryChips').addEventListener('click', function(ev){
       var b = ev.target.closest('button[data-cat]');
       if (!b) return;
-      state.category = b.getAttribute('data-cat');
+      var c = b.getAttribute('data-cat');
+      if (c === state.category) return;
+      state.category = c;
+      state.sub = defaultSub(c);
       renderCategoryChips();
+    });
+    $('subCategoryChips').addEventListener('click', function(ev){
+      var b = ev.target.closest('button[data-sub]');
+      if (!b) return;
+      state.sub = b.getAttribute('data-sub');
+      markSub($('subCategoryChips'), state.sub);
     });
 
     // 결제수단
@@ -1128,14 +1282,24 @@
       var b = ev.target.closest('button[data-type]');
       if (!b || !state.editing) return;
       state.editing.type = b.getAttribute('data-type');
-      state.editing.category = catsFor(state.editing.type)[0];
+      state.editing.cat = catsFor(state.editing.type)[0];
+      state.editing.sub = defaultSub(state.editing.cat);
       renderSheet();
     });
     $('editCategoryChips').addEventListener('click', function(ev){
       var b = ev.target.closest('button[data-cat]');
       if (!b || !state.editing) return;
-      state.editing.category = b.getAttribute('data-cat');
+      var c = b.getAttribute('data-cat');
+      if (c === state.editing.cat) return;
+      state.editing.cat = c;
+      state.editing.sub = defaultSub(c);
       renderSheet();
+    });
+    $('editSubCategoryChips').addEventListener('click', function(ev){
+      var b = ev.target.closest('button[data-sub]');
+      if (!b || !state.editing) return;
+      state.editing.sub = b.getAttribute('data-sub');
+      markSub($('editSubCategoryChips'), state.editing.sub);
     });
     $('editPaymentSeg').addEventListener('click', function(ev){
       var b = ev.target.closest('button[data-pay]');
@@ -1166,7 +1330,12 @@
 
     try {
       var saved = localStorage.getItem('budget.author');
-      if (saved === '다라니' || saved === '미선') state.author = saved;
+      if (saved === '다라니') saved = '남편';
+      else if (saved === '미선') saved = '마눌';
+      if (saved === '남편' || saved === '마눌'){
+        state.author = saved;
+        localStorage.setItem('budget.author', saved);
+      }
     } catch(e){}
 
     renderTypeToggle();

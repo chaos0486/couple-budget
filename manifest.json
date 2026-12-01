@@ -1,7 +1,7 @@
 {
-  "name": "우리 가계부",
-  "short_name": "우리 가계부",
-  "description": "다라니와 미선, 둘이 함께 쓰는 부부 공용 가계부",
+  "name": "아껴쓰자!!!",
+  "short_name": "아껴쓰자!!!",
+  "description": "남편과 마눌, 둘이 함께 쓰는 가계부 아껴쓰자!!!",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./index.html",
