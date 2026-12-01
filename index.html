@@ -116,8 +116,10 @@
   .author .dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;background:#C9B8A6}
   .author[data-author="다라니"] .dot{background:#E8795B}
   .author[data-author="미선"] .dot{background:#7FA8C9}
-  .author.on{background:#fff;border-color:#F2D3BE;box-shadow:var(--shadow);color:var(--ink)}
-  .author.on .dot{transform:scale(1.04)}
+  .author.on{background:#fff;box-shadow:0 2px 10px rgba(133,96,62,.10);color:var(--ink)}
+  .author[data-author="다라니"].on{border-color:#F0AE90;background:#FFF8F4}
+  .author[data-author="미선"].on{border-color:#A9C6DF;background:#F7FBFF}
+  .author.on .dot{transform:scale(1.06)}
 
   /* 금액 */
   .amount-box{padding:18px 16px 14px;display:flex;align-items:baseline;justify-content:flex-end;gap:6px}
@@ -232,6 +234,12 @@
   .share-legend b{color:var(--ink-soft);font-weight:800}
 
   .donut-wrap{display:flex;align-items:center;gap:14px}
+  @media (max-width:430px){
+    .donut-wrap{flex-direction:column;align-items:stretch;gap:12px}
+    .donut{margin:0 auto}
+    .rank{gap:7px}
+    .rank .nm{font-size:13.5px}
+  }
   .donut{flex:0 0 132px;width:132px;height:132px;position:relative}
   .donut svg{width:132px;height:132px;transform:rotate(-90deg)}
   .donut .center{
@@ -824,11 +832,14 @@
       var y = padT + plotH - h;
       var isMax = daily[d] === max && max > 0;
       bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + Math.min(w / 2, 3.2).toFixed(1) + '" fill="' + (isMax ? '#E8795B' : (daily[d] > 0 ? '#F3B48C' : '#F6EEE6')) + '"></rect>';
-      if (d === 1 || d % 5 === 0 || d === days){
+      var mark = (d === 1);
+      if (!mark && d % 5 === 0 && (days - d) >= 3) mark = true;
+      if (!mark && d === days && (d - 25) >= 3) mark = true;
+      if (mark){
         labels += '<text class="axis" x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + d + '</text>';
       }
     }
-    box.innerHTML = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" style="height:132px">' +
+    box.innerHTML = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' +
       '<line x1="0" y1="' + (padT + plotH + 0.5) + '" x2="' + W + '" y2="' + (padT + plotH + 0.5) + '" stroke="#F2E7DA" stroke-width="1"></line>' +
       bars + labels + '</svg><div style="font-size:11.5px;color:var(--sub);text-align:right;margin-top:4px">최고 ' + fmt(max) + '원</div>';
   }
