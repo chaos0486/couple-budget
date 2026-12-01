@@ -278,10 +278,16 @@
 
   .donut-wrap{display:flex;align-items:center;gap:14px}
   @media (max-width:430px){
-    .donut-wrap{flex-direction:column;align-items:stretch;gap:12px}
-    .donut{margin:0 auto}
-    .rank{gap:7px}
-    .rank .nm{font-size:13.5px}
+    .donut-wrap{gap:11px}
+    .donut{flex:0 0 104px;width:104px;height:104px}
+    .donut svg{width:104px;height:104px}
+    .donut .center .k{font-size:9.5px}
+    .donut .center .v{font-size:12.5px}
+    .rank{gap:6px}
+    .rank .row{font-size:12.5px;gap:5px}
+    .rank .nm{font-size:12.5px}
+    .rank .pc{font-size:11px;width:28px}
+    .rank .am{font-size:11.5px;width:56px}
   }
   .donut{flex:0 0 132px;width:132px;height:132px;position:relative}
   .donut svg{width:132px;height:132px;transform:rotate(-90deg)}
