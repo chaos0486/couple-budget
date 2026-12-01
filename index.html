@@ -277,18 +277,6 @@
   .csrow.all .nm,.csrow.all .tot{color:#B4653C}
 
   .donut-wrap{display:flex;align-items:center;gap:14px}
-  @media (max-width:430px){
-    .donut-wrap{gap:11px}
-    .donut{flex:0 0 96px;width:96px;height:96px}
-    .donut svg{width:96px;height:96px}
-    .donut .center .k{font-size:9px}
-    .donut .center .v{font-size:12px}
-    .rank{gap:6px}
-    .rank .row{font-size:12.5px;gap:5px}
-    .rank .nm{font-size:12.5px}
-    .rank .pc{font-size:10.5px;width:26px}
-    .rank .am{font-size:11.5px;width:54px}
-  }
   .donut{flex:0 0 132px;width:132px;height:132px;position:relative}
   .donut svg{width:132px;height:132px;transform:rotate(-90deg)}
   .donut .center{
@@ -302,6 +290,20 @@
   .rank .nm{flex:1;min-width:0;color:var(--ink-soft);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .rank .pc{color:var(--sub);font-weight:700;font-size:12px;width:34px;text-align:right;flex:0 0 auto}
   .rank .am{font-weight:800;font-size:12.5px;width:62px;text-align:right;white-space:nowrap;flex:0 0 auto;letter-spacing:-0.02em}
+
+  /* 폰 화면: 도넛과 순위를 나란히, 카드를 짧게 */
+  @media (max-width:430px){
+    .donut-wrap{gap:11px}
+    .donut{flex:0 0 96px;width:96px;height:96px}
+    .donut svg{width:96px;height:96px}
+    .donut .center .k{font-size:9px}
+    .donut .center .v{font-size:12px}
+    .rank{gap:6px}
+    .rank .row{font-size:12.5px;gap:5px}
+    .rank .nm{font-size:12.5px}
+    .rank .pc{font-size:10.5px;width:26px}
+    .rank .am{font-size:11.5px;width:54px}
+  }
 
   /* 세부 카테고리 통계 */
   .substat{margin-top:14px;padding-top:13px;border-top:1px dashed #EADCCB}
