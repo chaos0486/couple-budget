@@ -1,6 +1,6 @@
 /* 아껴쓰자!!! - 서비스 워커
    셸(HTML/CSS/JS/아이콘)만 캐시하고, Supabase API 요청은 절대 캐시하지 않습니다. */
-const VERSION = 'couple-budget-v4';
+const VERSION = 'couple-budget-v5';
 const SHELL = [
   './',
   './index.html',
