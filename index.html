@@ -87,6 +87,11 @@
   .total.bal .v{color:#B4653C}
   .total.bal .v.neg{color:#B4534A}
 
+  /* 통계 탭: 월간 헤더(월 이동·총 지출/수입/잔액)는 숨기고 브랜드 바만 남김 */
+  header.app.stats-mode{padding:10px 18px 11px}
+  header.app.stats-mode .month-nav,header.app.stats-mode .totals{display:none}
+  header.app.stats-mode .brand{margin-bottom:0}
+
   /* ── 패널 ── */
   main{padding:16px 16px 8px;max-width:560px;margin:0 auto}
   .panel{animation:fade .22s ease}
@@ -275,6 +280,9 @@
   .csrow .mm.flat{color:#C0B3A5}
   .csrow.zero .nm,.csrow.zero .av,.csrow.zero .tot{color:#C0B3A5}
   .csrow.all .nm,.csrow.all .tot{color:#B4653C}
+  .csrow .sv{display:inline-block;font-size:11.5px;font-weight:800;color:#B0603A;background:#FDECE1;border-radius:6px;padding:1px 7px;letter-spacing:-0.01em}
+  .csrow .sv.zero{color:#B9AC9E;background:#F7F1EA}
+  .csrow.zero .sv{color:#B9AC9E;background:#F7F1EA}
 
   .donut-wrap{display:flex;align-items:center;gap:14px}
   .donut{flex:0 0 132px;width:132px;height:132px;position:relative}
@@ -323,6 +331,7 @@
 
   .chart{width:100%;height:auto;display:block;overflow:visible}
   .chart .axis{font-size:9px;fill:#A99A8C;font-weight:600}
+  .chart .axis.on{fill:#B4653C;font-weight:800}
 
   /* ── 시트(수정 모달) ── */
   .backdrop{
@@ -506,12 +515,12 @@
       <div class="card-title">월별 지출</div>
       <div class="barhead"><span class="sel" id="barSelLabel"></span><span class="pct numfont" id="barSelPct"></span></div>
       <div id="annualBars"></div>
-      <div style="font-size:11px;color:var(--sub);text-align:center;margin-top:6px">막대를 누르면 그 달 금액이 보여요</div>
+      <div style="font-size:11px;color:var(--sub);text-align:center;margin-top:6px">막대를 누르면 그 달 기준으로 아래 요약도 함께 바뀌어요</div>
     </div>
 
     <div class="card">
       <div class="card-title">카테고리 연간 요약</div>
-      <div style="font-size:11px;color:var(--sub);margin:-4px 0 6px">월평균은 지출이 있던 달 기준 · 오른쪽 아래는 지난달 대비</div>
+      <div style="font-size:11px;color:var(--sub);margin:-4px 0 6px">연한 칸은 막대에서 고른 달 지출 · 월평균은 기록이 있던 달 기준 · 오른쪽 아래는 전월 대비</div>
       <div id="catSummary"></div>
     </div>
   </section>
@@ -940,8 +949,8 @@
     return { y: +p[0], m: +p[1] };
   }
 
-  /* 요약 카드의 '이번 달': 올해면 실제 이번 달, 선택 연도가 헤더 연도면 헤더 달,
-     그 밖에는 지난 해 → 12월 / 다음 해 → 1월 */
+  /* 요약 카드의 기본 달: 올해면 실제 이번 달, 선택 연도가 헤더 연도면 헤더 달,
+     그 밖에는 지난 해 → 12월 / 다음 해 → 1월 (막대를 누르면 그 달이 우선) */
   function statsMonth(){
     var t = todayYM();
     if (state.statsYear === t.y) return t.m;
@@ -1031,7 +1040,7 @@
     renderStatCatFilter();
 
     if (!state.yearEntries || state.yearFor !== state.statsYear){
-      $('s3k1').textContent = statsMonth() + '월 지출';
+      $('s3k1').textContent = (state.barSel || statsMonth()) + '월 지출';
       $('s3v1').textContent = '…';
       $('s3v2').textContent = '…';
       $('s3v3').textContent = '…';
@@ -1047,18 +1056,20 @@
 
     var sums = monthlySums(state.yearEntries, state.statsCat, state.statsSub);
     var cur = statsMonth();
+    var sel = state.barSel || cur;
+    state.barSel = sel;
 
-    /* 1) 이번 달 지출 + 지난달 대비 */
-    var curV = sums[cur];
-    var prevV = cur > 1 ? sums[cur - 1] : null;
-    $('s3k1').textContent = cur + '월 지출';
+    /* 1) 고른 달 지출 + 그 전월 대비 */
+    var curV = sums[sel];
+    var prevV = sel > 1 ? sums[sel - 1] : null;
+    $('s3k1').textContent = sel + '월 지출';
     $('s3v1').textContent = won(curV);
     if (prevV === null){
-      $('s3d1').innerHTML = '<span class="flat">비교할 지난달 없음</span>';
+      $('s3d1').innerHTML = '<span class="flat">비교할 전월 없음</span>';
     } else if (prevV === 0 && curV === 0){
-      $('s3d1').innerHTML = '<span class="flat">지난달과 같음</span>';
+      $('s3d1').innerHTML = '<span class="flat">' + (sel - 1) + '월도 0원</span>';
     } else if (prevV === 0){
-      $('s3d1').innerHTML = '<span class="up">지난달 0원 ▲</span>';
+      $('s3d1').innerHTML = '<span class="up">' + (sel - 1) + '월 0원 ▲</span>';
     } else {
       var diff = curV - prevV;
       $('s3d1').innerHTML = diff === 0
@@ -1074,9 +1085,8 @@
     $('s3v3').textContent = won(total);
     $('s3d3').textContent = used ? '기록 ' + used + '개월' : '기록 없음';
 
-    if (!state.barSel) state.barSel = cur;
     renderAnnualBars(sums);
-    renderCatSummary(state.yearEntries, cur);
+    renderCatSummary(state.yearEntries, sel);
   }
 
   function renderAnnualBars(sums){
@@ -1100,15 +1110,19 @@
     for (m2 = 1; m2 <= 12; m2++){
       var h = max ? (sums[m2] / max) * plotH : 0;
       if (sums[m2] > 0) h = Math.max(h, 3);
+      var on = (m2 === sel);
+      if (on && h < 4) h = 4;   /* 0원인 달을 골라도 어느 막대인지 보이게 */
       var x = (m2 - 1) * bw + gap / 2;
       var w = bw - gap;
       var y = padT + plotH - h;
-      var on = (m2 === sel);
-      var fill = sums[m2] === 0 ? '#F6EEE6' : (on ? '#E4703F' : (m2 === maxM ? '#F0A868' : '#F6C9AC'));
-      bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + Math.min(w / 2, 4).toFixed(1) + '" fill="' + fill + '"></rect>';
+      var fill = on
+        ? (sums[m2] > 0 ? '#E4703F' : '#FBE3D4')
+        : (sums[m2] === 0 ? '#F6EEE6' : (m2 === maxM ? '#F0A868' : '#F6C9AC'));
+      var edge = on ? ' stroke="#B4653C" stroke-width="1.6"' : '';
+      bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + Math.min(w / 2, 4).toFixed(1) + '" fill="' + fill + '"' + edge + '></rect>';
       bars += '<rect class="bhit" data-m="' + m2 + '" x="' + (x - gap / 2).toFixed(1) + '" y="' + padT + '" width="' + bw.toFixed(1) + '" height="' + plotH + '" fill="transparent"></rect>';
-      labels += '<text class="axis" x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + m2 + '</text>';
-      if (sums[m2] > 0 && (on || m2 === maxM)){
+      labels += '<text class="axis' + (on ? ' on' : '') + '" x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + m2 + '</text>';
+      if (on || (sums[m2] > 0 && m2 === maxM)){
         labels += '<text class="bval' + (on ? ' on' : '') + '" x="' + (x + w / 2).toFixed(1) + '" y="' + Math.max(y - 5, 9).toFixed(1) + '" text-anchor="middle">' + compactWon(sums[m2]) + '</text>';
       }
     }
@@ -1117,7 +1131,7 @@
       bars + labels + '</svg>';
   }
 
-  function renderCatSummary(entries, cur){
+  function renderCatSummary(entries, sel){
     var box = $('catSummary');
     var cats = EXPENSE_CATS.slice();
     entries.forEach(function(e){
@@ -1142,24 +1156,29 @@
     }).sort(function(a, b){ return b.tot - a.tot; });
 
     function momCell(s){
-      if (cur <= 1) return '<div class="mm flat">–</div>';
-      var cv = s[cur], pv = s[cur - 1];
+      if (sel <= 1) return '<div class="mm flat">–</div>';
+      var cv = s[sel], pv = s[sel - 1];
       var d = cv - pv;
       if (d === 0) return '<div class="mm flat">' + (cv ? '변동 없음' : '–') + '</div>';
       return '<div class="mm ' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '▲' : '▼') + ' ' + fmt(Math.abs(d)) + '</div>';
     }
 
+    /* 가운데 칸: 고른 달 지출 + 월평균 */
+    function midCell(s, tot, n){
+      var v = s[sel];
+      return '<span class="mid"><span class="av"><b class="sv' + (v ? '' : ' zero') + '">' + sel + '월 ' + fmt(v) + '원</b></span>' +
+        '<span class="av">월평균 ' + fmt(n ? Math.round(tot / n) : 0) + '원 · ' + n + '개월</span></span>';
+    }
+
     var head = '<div class="csrow all"><span class="dot" style="background:#B4653C"></span>' +
-      '<span class="nm">전체 지출</span>' +
-      '<span class="mid"><span class="av">월평균 ' + fmt(allN ? Math.round(allTot / allN) : 0) + '원 · ' + allN + '개월</span></span>' +
+      '<span class="nm">전체 지출</span>' + midCell(allS, allTot, allN) +
       '<span><span class="tot" style="display:block">' + won(allTot) + '</span>' + momCell(allS) + '</span></div>';
 
     box.innerHTML = head + rows.map(function(r){
       var color = PALETTE[Math.max(0, EXPENSE_CATS.indexOf(r.c)) % PALETTE.length];
       return '<div class="csrow' + (r.tot ? '' : ' zero') + '">' +
         '<span class="dot" style="background:' + color + '"></span>' +
-        '<span class="nm">' + esc(r.c) + '</span>' +
-        '<span class="mid"><span class="av">월평균 ' + fmt(r.n ? Math.round(r.tot / r.n) : 0) + '원 · ' + r.n + '개월</span></span>' +
+        '<span class="nm">' + esc(r.c) + '</span>' + midCell(r.s, r.tot, r.n) +
         '<span><span class="tot" style="display:block">' + won(r.tot) + '</span>' + momCell(r.s) + '</span>' +
       '</div>';
     }).join('');
@@ -1246,6 +1265,9 @@
     ['input','list','stats'].forEach(function(t){
       $('panel-' + t).classList.toggle('hidden', t !== tab);
     });
+    /* 통계 탭에서는 월간 헤더(◀ 2026년 12월 ▶ + 총 지출/수입/잔액)를 숨긴다 */
+    var hdr = document.querySelector('header.app');
+    if (hdr) hdr.classList.toggle('stats-mode', tab === 'stats');
     var tabs = document.querySelectorAll('.tab');
     for (var i = 0; i < tabs.length; i++){
       tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === tab);
@@ -1554,14 +1576,14 @@
       renderStats();
     });
 
-    // 월별 막대 클릭 → 그 달 금액
+    // 월별 막대 클릭 → 그 달 기준으로 요약 카드·카테고리 요약까지 연동
     $('annualBars').addEventListener('click', function(ev){
       var t = ev.target.closest('[data-m]');
       if (!t) return;
-      state.barSel = +t.getAttribute('data-m');
-      if (state.yearEntries && state.yearFor === state.statsYear){
-        renderAnnualBars(monthlySums(state.yearEntries, state.statsCat, state.statsSub));
-      }
+      var m = +t.getAttribute('data-m');
+      if (m === state.barSel) return;
+      state.barSel = m;
+      renderStats();
     });
 
     $('searchInput').addEventListener('input', function(){
