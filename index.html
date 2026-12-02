@@ -1564,7 +1564,6 @@
       if (c === state.statsCat) return;
       state.statsCat = c;
       state.statsSub = '';
-      state.barSel = 0;
       renderStats();
     });
     $('statSubFilter').addEventListener('click', function(ev){
@@ -1572,7 +1571,6 @@
       if (!b) return;
       var s = b.getAttribute('data-ssub');
       state.statsSub = (s === '전체') ? '' : s;
-      state.barSel = 0;
       renderStats();
     });
 
