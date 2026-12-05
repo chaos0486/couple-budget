@@ -607,16 +607,22 @@
   var SUPABASE_KEY = 'sb_publishable_a-ogQ450E5hwXlzJ1Jd21A_f4nTDwNn';
   var TABLE = 'budget_entries';
 
-  var EXPENSE_CATS = ['식비','생필품','아기','공과금','남편단독','마눌단독','기타'];
+  var EXPENSE_CATS = ['식비','생필품','아기','공과금','남편단독','마눌단독','저축','여행/놀이'];
   var INCOME_CATS  = ['월급','부수입','용돈','기타수입'];
   /* 대분류 → 세부 카테고리. 저장은 '식비 > 마트' 형태로 해서 기존 category 컬럼과 호환합니다.
      '술'은 새 선택지에서 뺐습니다. 예전에 '식비 > 술'로 저장된 내역은 그대로 조회·집계되고,
-     수정 시트에서는 그 내역에 한해 '술' 칩이 함께 보입니다. */
-  var SUBCATS = { '식비': ['마트','배달','외식'] };
+     수정 시트에서는 그 내역에 한해 '술' 칩이 함께 보입니다.
+     공과금 세부(세금·통신비·구독·렌탈)는 골라도 되고 안 골라도 됩니다(OPTIONAL_SUBS). */
+  var SUBCATS = { '식비': ['마트','배달','외식'], '공과금': ['세금','통신비','구독','렌탈'] };
+  var OPTIONAL_SUBS = { '공과금': true };
+  /* v7: 대분류 '기타'를 '여행/놀이'로 바꿨습니다. 예전에 '기타'로 저장된 내역은
+     화면과 집계에서 '여행/놀이'로 보이고, 그 내역을 수정만 할 때는 DB의 원래 값('기타')을 건드리지 않습니다. */
+  var CAT_ALIAS = { '기타': '여행/놀이' };
   var PAYMENTS = ['카드','현금','이체'];
   var EMOJI = {
-    '식비':'🍚','생필품':'🧴','아기':'👶','공과금':'💡','남편단독':'👨','마눌단독':'👩','기타':'📌',
+    '식비':'🍚','생필품':'🧴','아기':'👶','공과금':'💡','남편단독':'👨','마눌단독':'👩','저축':'🏦','여행/놀이':'✈️',
     '마트':'🛒','배달':'🛵','외식':'🍽️','술':'🍺',
+    '세금':'🧾','통신비':'📱','구독':'📺','렌탈':'🚗',
     '월급':'💰','부수입':'💸','용돈':'👛','기타수입':'✨'
   };
   var SUB_PALETTE = ['#E8795B','#F0A868','#D9B45B','#A48CC4','#7BA6C4','#8FB08A'];
@@ -762,16 +768,27 @@
   function catsFor(type){ return type === 'income' ? INCOME_CATS : EXPENSE_CATS; }
 
   /* ── 2단 카테고리 도우미 ── */
-  function defaultSub(main){ var l = SUBCATS[main]; return l && l.length ? l[0] : ''; }
+  function isOptionalSub(main){ return !!OPTIONAL_SUBS[main]; }
+  function defaultSub(main){
+    if (isOptionalSub(main)) return '';   /* 세부를 안 골라도 저장할 수 있는 대분류 */
+    var l = SUBCATS[main];
+    return l && l.length ? l[0] : '';
+  }
   function catValue(main, sub){ return (SUBCATS[main] && sub) ? main + ' > ' + sub : main; }
+  function normalizeMain(main){ return CAT_ALIAS[main] || main; }
   function splitCat(raw){
     var s = String(raw == null ? '' : raw).trim();
     var i = s.indexOf('>');
-    if (i === -1) return { main: s || '기타', sub: '' };
-    return { main: s.slice(0, i).trim() || '기타', sub: s.slice(i + 1).trim() };
+    if (i === -1) return { main: normalizeMain(s || '여행/놀이'), sub: '' };
+    return { main: normalizeMain(s.slice(0, i).trim() || '여행/놀이'), sub: s.slice(i + 1).trim() };
   }
   function catLabel(main, sub){ return sub ? main + ' · ' + sub : main; }
   function catEmoji(main, sub){ return EMOJI[sub] || EMOJI[main] || '📌'; }
+  /* 세부 칩 하나. '선택 안 함'은 빈 문자열로 둡니다(공과금처럼 세부가 골라도 되는 대분류). */
+  function subChipHTML(s, on){
+    var lbl = s ? ((EMOJI[s] ? EMOJI[s] + ' ' : '') + esc(s)) : '선택 안 함';
+    return '<button class="subchip' + (on ? ' on' : '') + '" data-sub="' + esc(s) + '">' + lbl + '</button>';
+  }
 
   function renderTypeToggle(){
     var nodes = $('typeToggle').querySelectorAll('button');
@@ -802,11 +819,14 @@
       box.innerHTML = '';
       return;
     }
-    if (subs.indexOf(state.sub) === -1) state.sub = subs[0];
+    if (isOptionalSub(state.category)){
+      if (state.sub && subs.indexOf(state.sub) === -1) state.sub = '';
+    } else if (subs.indexOf(state.sub) === -1){
+      state.sub = subs[0];
+    }
     label.innerHTML = '<b>' + esc(state.category) + '</b> 세부';
-    box.innerHTML = subs.map(function(s){
-      return '<button class="subchip' + (s === state.sub ? ' on' : '') + '" data-sub="' + esc(s) + '">' + (EMOJI[s] ? EMOJI[s] + ' ' : '') + esc(s) + '</button>';
-    }).join('');
+    var list = isOptionalSub(state.category) ? [''].concat(subs) : subs;
+    box.innerHTML = list.map(function(s){ return subChipHTML(s, s === state.sub); }).join('');
     wrap.classList.add('open');
   }
 
@@ -883,7 +903,8 @@
     return state.entries.filter(function(e){
       if (!matchFilter(e, state.filterCat, state.filterSub)) return false;
       if (q) {
-        var hay = ((e.description || '') + ' ' + (e.category || '') + ' ' + (e.payment_method || '')).toLowerCase();
+        var pc = splitCat(e.category);
+        var hay = ((e.description || '') + ' ' + (e.category || '') + ' ' + catLabel(pc.main, pc.sub) + ' ' + (e.payment_method || '')).toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
@@ -1262,14 +1283,19 @@
         var p = k.split('|');
         if (p[0] === main && subs.indexOf(p[1]) === -1) subs.push(p[1]);
       });
+      /* 세부 없이 저장된 내역(예전 '공과금' 전기세·도시가스)도 비중이 100%로 맞게 보여 줍니다 */
+      var classified = 0;
+      subs.forEach(function(s){ classified += subMap[main + '|' + s] || 0; });
+      var noneV = Math.max(0, mainTotal - classified);
+      if (noneV > 0) subs.push('');
       var bars = '', srows = '';
       subs.forEach(function(s, i){
-        var v = subMap[main + '|' + s] || 0;
-        var color = SUB_PALETTE[i % SUB_PALETTE.length];
+        var v = s ? (subMap[main + '|' + s] || 0) : noneV;
+        var color = s ? SUB_PALETTE[i % SUB_PALETTE.length] : '#C9BDB2';
         var wpct = mainTotal ? (v / mainTotal * 100) : 0;
         if (v > 0) bars += '<div class="sg" style="width:' + wpct.toFixed(2) + '%;background:' + color + '"></div>';
         srows += '<div class="srow' + (v ? '' : ' zero') + '"><span class="dot" style="background:' + color + '"></span>' +
-          '<span class="nm">' + (EMOJI[s] ? EMOJI[s] + ' ' : '') + esc(s) + '</span>' +
+          '<span class="nm">' + (s ? ((EMOJI[s] ? EMOJI[s] + ' ' : '') + esc(s)) : '세부 없음') + '</span>' +
           '<span class="pc numfont">' + Math.round(wpct) + '%</span>' +
           '<span class="am numfont">' + fmt(v) + '원</span></div>';
       });
@@ -1387,6 +1413,8 @@
       amount: e.amount,
       cat: pc.main,
       sub: pc.sub || defaultSub(pc.main),
+      rawCat: e.category || pc.main,   /* 예전 값('기타', 세부 없는 '공과금')은 수정하지 않을 때 그대로 둡니다 */
+      catTouched: false,
       payment_method: e.payment_method || '카드',
       date: e.date,
       description: e.description || ''
@@ -1437,13 +1465,12 @@
       box.innerHTML = '';
       return;
     }
+    var list = isOptionalSub(ed.cat) ? [''].concat(subs) : subs.slice();
     /* 지금 목록에 없는 예전 세부(예: '술')로 저장된 내역은 그 값을 유지한 채 칩으로만 보여 줍니다. */
-    if (ed.sub && subs.indexOf(ed.sub) === -1) subs = subs.concat([ed.sub]);
-    if (subs.indexOf(ed.sub) === -1) ed.sub = defaultSub(ed.cat);
+    if (ed.sub && list.indexOf(ed.sub) === -1) list = list.concat([ed.sub]);
+    if (list.indexOf(ed.sub) === -1) ed.sub = defaultSub(ed.cat);
     label.innerHTML = '<b>' + esc(ed.cat) + '</b> 세부';
-    box.innerHTML = subs.map(function(s){
-      return '<button class="subchip' + (s === ed.sub ? ' on' : '') + '" data-sub="' + esc(s) + '">' + (EMOJI[s] ? EMOJI[s] + ' ' : '') + esc(s) + '</button>';
-    }).join('');
+    box.innerHTML = list.map(function(s){ return subChipHTML(s, s === ed.sub); }).join('');
     wrap.classList.add('open');
   }
 
@@ -1454,7 +1481,7 @@
     var body = {
       date: $('editDate').value || ed.date,
       type: ed.type,
-      category: catValue(ed.cat, ed.sub),
+      category: (!ed.catTouched && ed.rawCat) ? ed.rawCat : catValue(ed.cat, ed.sub),
       description: ($('editMemo').value || '').trim(),
       amount: ed.amount,
       payment_method: ed.payment_method
@@ -1651,6 +1678,7 @@
       state.editing.type = b.getAttribute('data-type');
       state.editing.cat = catsFor(state.editing.type)[0];
       state.editing.sub = defaultSub(state.editing.cat);
+      state.editing.catTouched = true;
       renderSheet();
     });
     $('editCategoryChips').addEventListener('click', function(ev){
@@ -1660,12 +1688,14 @@
       if (c === state.editing.cat) return;
       state.editing.cat = c;
       state.editing.sub = defaultSub(c);
+      state.editing.catTouched = true;
       renderSheet();
     });
     $('editSubCategoryChips').addEventListener('click', function(ev){
       var b = ev.target.closest('button[data-sub]');
       if (!b || !state.editing) return;
       state.editing.sub = b.getAttribute('data-sub');
+      state.editing.catTouched = true;
       markSub($('editSubCategoryChips'), state.editing.sub);
     });
     $('editPaymentSeg').addEventListener('click', function(ev){
