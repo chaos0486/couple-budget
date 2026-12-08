@@ -1003,7 +1003,7 @@
     var body = $('monthSummaryBody');
     body.classList.toggle('hidden', !state.showMonthSummary);
     if (!state.showMonthSummary){ body.innerHTML = ''; return; }
-    renderCategoryStats(body, expEntries);
+    renderCategoryStats(body, expEntries, state.filterCat);
   }
 
   /* ───────── 통계 탭 (1년 월별 비교) ───────── */
@@ -1248,7 +1248,7 @@
     }).join('');
   }
 
-  function renderCategoryStats(box, entries){
+  function renderCategoryStats(box, entries, selectedCat){
     var mainMap = {}, subMap = {}, total = 0;
     entries.forEach(function(e){
       if (e.type === 'income') return;
@@ -1280,8 +1280,11 @@
         '<span class="nm">' + esc(o.c) + '</span><span class="pc numfont">' + pc + '%</span><span class="am numfont">' + fmt(o.v) + '원</span></div>';
     }).join('');
 
-    // 세부 카테고리(식비 등 SUBCATS가 있는 대분류) 막대
-    var extra = Object.keys(SUBCATS).map(function(main){
+    // 세부 카테고리(식비 등 SUBCATS가 있는 대분류) 막대 — 위에서 해당 카테고리를 선택했을 때만 표시, 금액 큰 순 정렬
+    var showMains = (selectedCat && selectedCat !== '전체')
+      ? Object.keys(SUBCATS).filter(function(m){ return m === selectedCat; })
+      : [];
+    var extra = showMains.map(function(main){
       var mainTotal = mainMap[main] || 0;
       if (!mainTotal) return '';
       var subs = [];
@@ -1295,9 +1298,12 @@
       subs.forEach(function(s){ classified += subMap[main + '|' + s] || 0; });
       var noneV = Math.max(0, mainTotal - classified);
       if (noneV > 0) subs.push('');
+      var subItems = subs.map(function(s){
+        return { s: s, v: s ? (subMap[main + '|' + s] || 0) : noneV };
+      }).sort(function(x, y){ return y.v - x.v; });
       var bars = '', srows = '';
-      subs.forEach(function(s, i){
-        var v = s ? (subMap[main + '|' + s] || 0) : noneV;
+      subItems.forEach(function(it, i){
+        var s = it.s, v = it.v;
         var color = s ? SUB_PALETTE[i % SUB_PALETTE.length] : '#C9BDB2';
         var wpct = mainTotal ? (v / mainTotal * 100) : 0;
         if (v > 0) bars += '<div class="sg" style="width:' + wpct.toFixed(2) + '%;background:' + color + '"></div>';
