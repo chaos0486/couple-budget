@@ -888,7 +888,8 @@
     box.classList.remove('hidden');
     box.innerHTML = '<div class="sub-label"><b>' + esc(state.filterCat) + '</b> 세부</div><div class="subchips">' +
       ['전체'].concat(subs).map(function(s){
-        return '<button class="subchip' + (s === state.filterSub ? ' on' : '') + '" data-fsub="' + esc(s) + '">' +
+        var on = (s === '전체') ? !state.filterSub : (s === state.filterSub);
+        return '<button class="subchip' + (on ? ' on' : '') + '" data-fsub="' + esc(s) + '">' +
           (s === '전체' ? '전체' : (EMOJI[s] ? EMOJI[s] + ' ' : '') + esc(s)) + '</button>';
       }).join('') + '</div>';
   }
@@ -1092,7 +1093,8 @@
     box.classList.remove('hidden');
     box.innerHTML = '<div class="sub-label"><b>' + esc(state.statsCat) + '</b> 세부</div><div class="subchips">' +
       ['전체'].concat(subs).map(function(s){
-        return '<button class="subchip' + (s === state.statsSub ? ' on' : '') + '" data-ssub="' + esc(s) + '">' +
+        var on = (s === '전체') ? !state.statsSub : (s === state.statsSub);
+        return '<button class="subchip' + (on ? ' on' : '') + '" data-ssub="' + esc(s) + '">' +
           (s === '전체' ? '전체' : (EMOJI[s] ? EMOJI[s] + ' ' : '') + esc(s)) + '</button>';
       }).join('') + '</div>';
   }
