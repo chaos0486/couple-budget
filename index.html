@@ -286,6 +286,7 @@
   .csrow .cs-info{flex:1;min-width:0}
   .csrow .cs-top{display:flex;align-items:center;gap:6px;margin-bottom:2px}
   .csrow .dot{width:8px;height:8px;border-radius:3px;flex:0 0 auto}
+  .csrow.sub .dot{width:6px;height:6px;border-radius:50%}
   .csrow .nm{font-size:13px;font-weight:700;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .csrow.sub .nm{font-size:12px;font-weight:600}
   .csrow .av{display:block;font-size:11px;color:var(--sub);font-weight:600;line-height:1.35}
@@ -1241,7 +1242,7 @@
         }).sort(function(a, b){ return b.tot - a.tot; });
         html += subRows.map(function(sr, idx){
           var scolor = SUB_PALETTE[idx % SUB_PALETTE.length];
-          return makeRow(' sub', scolor, 'ㄴ ' + esc(sr.sub), sr.s, sr.tot, sr.n);
+          return makeRow(' sub', scolor, esc(sr.sub), sr.s, sr.tot, sr.n);
         }).join('');
       }
       return html;
