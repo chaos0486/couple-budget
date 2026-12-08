@@ -280,22 +280,25 @@
   .bval.on{fill:#B4653C}
   .bhit{cursor:pointer}
 
-  .csrow{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line-2)}
+  .csrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line-2)}
   .csrow:last-child{border-bottom:0}
-  .csrow .dot{width:9px;height:9px;border-radius:3px;flex:0 0 auto}
-  .csrow .nm{flex:0 0 64px;font-size:13px;font-weight:700;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .csrow .mid{flex:1;min-width:0}
-  .csrow .av{display:block;font-size:11px;color:var(--sub);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .csrow .tot{font-size:13.5px;font-weight:800;text-align:right;letter-spacing:-0.02em;white-space:nowrap}
-  .csrow .mm{font-size:10.5px;font-weight:800;text-align:right;white-space:nowrap;margin-top:1px}
+  .csrow.sub{background:#FBF7F2;padding:7px 6px 7px 20px}
+  .csrow .cs-info{flex:1;min-width:0}
+  .csrow .cs-top{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+  .csrow .dot{width:8px;height:8px;border-radius:3px;flex:0 0 auto}
+  .csrow .nm{font-size:13px;font-weight:700;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .csrow.sub .nm{font-size:12px;font-weight:600}
+  .csrow .av{display:block;font-size:11px;color:var(--sub);font-weight:600;line-height:1.35}
+  .csrow .tot{font-size:13.5px;font-weight:800;text-align:right;letter-spacing:-0.02em;white-space:nowrap;flex:0 0 auto}
+  .csrow.sub .tot{font-size:12.5px;font-weight:700;color:var(--ink-soft)}
+  .csrow .mm{font-weight:800}
   .csrow .mm.up{color:#C0503F}
   .csrow .mm.down{color:#3B8367}
-  .csrow .mm.flat{color:#C0B3A5}
+  .csrow .mm.flat{color:#A99C8E}
   .csrow.zero .nm,.csrow.zero .av,.csrow.zero .tot{color:#C0B3A5}
   .csrow.all .nm,.csrow.all .tot{color:#B4653C}
-  .csrow .sv{display:inline-block;font-size:11.5px;font-weight:800;color:#B0603A;background:#FDECE1;border-radius:6px;padding:1px 7px;letter-spacing:-0.01em}
-  .csrow .sv.zero{color:#B9AC9E;background:#F7F1EA}
-  .csrow.zero .sv{color:#B9AC9E;background:#F7F1EA}
+  .csrow .sv{color:#B0603A;font-weight:800}
+  .csrow .sv.zero{color:#B9AC9E;font-weight:600}
 
   .donut-wrap{display:flex;align-items:center;gap:14px}
   .donut{flex:0 0 132px;width:132px;height:132px;position:relative}
@@ -515,9 +518,6 @@
       </button>
     </div>
 
-    <div class="cat-filter" id="statCatFilter" style="margin-bottom:8px"></div>
-    <div id="statSubFilter" class="hidden" style="margin-bottom:12px"></div>
-
     <div class="sum3">
       <div class="s3"><div class="k" id="s3k1">이번 달</div><div class="v numfont" id="s3v1">0원</div><div class="d numfont" id="s3d1"></div></div>
       <div class="s3"><div class="k">월 평균</div><div class="v numfont" id="s3v2">0원</div><div class="d" id="s3d2"></div></div>
@@ -533,7 +533,7 @@
 
     <div class="card">
       <div class="card-title">카테고리 연간 요약</div>
-      <div style="font-size:11px;color:var(--sub);margin:-4px 0 6px">연한 칸은 막대에서 고른 달 지출 · 월평균은 기록이 있던 달 기준 · 오른쪽 아래는 전월 대비</div>
+      <div style="font-size:11px;color:var(--sub);margin:-4px 0 6px">선택한 달 지출 · 월평균 · 전월 대비 / 오른쪽은 연간 합계</div>
       <div id="catSummary"></div>
     </div>
   </section>
@@ -1075,33 +1075,8 @@
     if (state.tab === 'stats') loadYear(state.statsYear);
   }
 
-  function renderStatCatFilter(){
-    $('statCatFilter').innerHTML = FILTER_CATS.map(function(c){
-      return '<button class="chip' + (c === state.statsCat ? ' on' : '') + '" data-scat="' + esc(c) + '">' +
-        (c === '전체' ? '전체' : (EMOJI[c] ? EMOJI[c] + ' ' : '') + esc(c)) + '</button>';
-    }).join('');
-
-    var box = $('statSubFilter');
-    var subs = SUBCATS[state.statsCat];
-    if (!subs || !subs.length){
-      state.statsSub = '';
-      box.classList.add('hidden');
-      box.innerHTML = '';
-      return;
-    }
-    if (state.statsSub && subs.indexOf(state.statsSub) === -1) state.statsSub = '';
-    box.classList.remove('hidden');
-    box.innerHTML = '<div class="sub-label"><b>' + esc(state.statsCat) + '</b> 세부</div><div class="subchips">' +
-      ['전체'].concat(subs).map(function(s){
-        var on = (s === '전체') ? !state.statsSub : (s === state.statsSub);
-        return '<button class="subchip' + (on ? ' on' : '') + '" data-ssub="' + esc(s) + '">' +
-          (s === '전체' ? '전체' : (EMOJI[s] ? EMOJI[s] + ' ' : '') + esc(s)) + '</button>';
-      }).join('') + '</div>';
-  }
-
   function renderStats(){
     $('yearLabel').textContent = state.statsYear + '년';
-    renderStatCatFilter();
 
     if (!state.yearEntries || state.yearFor !== state.statsYear){
       $('s3k1').textContent = (state.barSel || statsMonth()) + '월 지출';
@@ -1118,7 +1093,7 @@
       return;
     }
 
-    var sums = monthlySums(state.yearEntries, state.statsCat, state.statsSub);
+    var sums = monthlySums(state.yearEntries, '전체', '');
     var cur = statsMonth();
     var sel = state.barSel || cur;
     state.barSel = sel;
@@ -1219,32 +1194,57 @@
       return { c: c, s: s, tot: tot, n: n };
     }).sort(function(a, b){ return b.tot - a.tot; });
 
-    function momCell(s){
-      if (sel <= 1) return '<div class="mm flat">–</div>';
+    function momText(s){
+      if (sel <= 1) return '<span class="mm flat">비교 전월 없음</span>';
       var cv = s[sel], pv = s[sel - 1];
       var d = cv - pv;
-      if (d === 0) return '<div class="mm flat">' + (cv ? '변동 없음' : '–') + '</div>';
-      return '<div class="mm ' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '▲' : '▼') + ' ' + fmt(Math.abs(d)) + '</div>';
+      if (d === 0) return '<span class="mm flat">' + (cv ? '전월과 동일' : '변동 없음') + '</span>';
+      return '<span class="mm ' + (d > 0 ? 'up' : 'down') + '">전월대비 ' + (d > 0 ? '▲' : '▼') + ' ' + fmt(Math.abs(d)) + '원</span>';
     }
 
-    /* 가운데 칸: 고른 달 지출 + 월평균 */
-    function midCell(s, tot, n){
+    function infoLine(s, tot, n){
       var v = s[sel];
-      return '<span class="mid"><span class="av"><b class="sv' + (v ? '' : ' zero') + '">' + sel + '월 ' + fmt(v) + '원</b></span>' +
-        '<span class="av">월평균 ' + fmt(n ? Math.round(tot / n) : 0) + '원 · ' + n + '개월</span></span>';
+      var avg = n ? Math.round(tot / n) : 0;
+      return '<span class="av">' +
+        '<span class="sv' + (v ? '' : ' zero') + '">' + sel + '월 ' + fmt(v) + '원</span>' +
+        ' · 월평균 ' + fmt(avg) + '원 · ' + momText(s) +
+      '</span>';
     }
 
-    var head = '<div class="csrow all"><span class="dot" style="background:#B4653C"></span>' +
-      '<span class="nm">전체 지출</span>' + midCell(allS, allTot, allN) +
-      '<span><span class="tot" style="display:block">' + won(allTot) + '</span>' + momCell(allS) + '</span></div>';
+    function makeRow(cls, dotColor, label, s, tot, n){
+      return '<div class="csrow' + cls + (tot ? '' : ' zero') + '">' +
+        '<div class="cs-info">' +
+          '<div class="cs-top"><span class="dot" style="background:' + dotColor + '"></span><span class="nm">' + label + '</span></div>' +
+          infoLine(s, tot, n) +
+        '</div>' +
+        '<span class="tot numfont">' + won(tot) + '</span>' +
+      '</div>';
+    }
+
+    var head = makeRow(' all', '#B4653C', '전체 지출', allS, allTot, allN);
 
     box.innerHTML = head + rows.map(function(r){
       var color = PALETTE[Math.max(0, EXPENSE_CATS.indexOf(r.c)) % PALETTE.length];
-      return '<div class="csrow' + (r.tot ? '' : ' zero') + '">' +
-        '<span class="dot" style="background:' + color + '"></span>' +
-        '<span class="nm">' + esc(r.c) + '</span>' + midCell(r.s, r.tot, r.n) +
-        '<span><span class="tot" style="display:block">' + won(r.tot) + '</span>' + momCell(r.s) + '</span>' +
-      '</div>';
+      var html = makeRow('', color, esc(r.c), r.s, r.tot, r.n);
+      var subs = (SUBCATS[r.c] || []).slice();
+      entries.forEach(function(e){
+        if (e.type !== 'expense') return;
+        var pc = splitCat(e.category);
+        if (pc.main === r.c && pc.sub && subs.indexOf(pc.sub) === -1) subs.push(pc.sub);
+      });
+      if (subs.length){
+        var subRows = subs.map(function(sub){
+          var ss = monthlySums(entries, r.c, sub);
+          var stot = 0, sn = 0;
+          for (var j = 1; j <= 12; j++){ stot += ss[j]; if (ss[j] > 0) sn++; }
+          return { sub: sub, s: ss, tot: stot, n: sn };
+        }).sort(function(a, b){ return b.tot - a.tot; });
+        html += subRows.map(function(sr, idx){
+          var scolor = SUB_PALETTE[idx % SUB_PALETTE.length];
+          return makeRow(' sub', scolor, 'ㄴ ' + esc(sr.sub), sr.s, sr.tot, sr.n);
+        }).join('');
+      }
+      return html;
     }).join('');
   }
 
@@ -1636,24 +1636,6 @@
     // 통계 연도
     $('prevYear').addEventListener('click', function(){ changeStatsYear(-1); });
     $('nextYear').addEventListener('click', function(){ changeStatsYear(1); });
-
-    // 통계 카테고리
-    $('statCatFilter').addEventListener('click', function(ev){
-      var b = ev.target.closest('button[data-scat]');
-      if (!b) return;
-      var c = b.getAttribute('data-scat');
-      if (c === state.statsCat) return;
-      state.statsCat = c;
-      state.statsSub = '';
-      renderStats();
-    });
-    $('statSubFilter').addEventListener('click', function(ev){
-      var b = ev.target.closest('button[data-ssub]');
-      if (!b) return;
-      var s = b.getAttribute('data-ssub');
-      state.statsSub = (s === '전체') ? '' : s;
-      renderStats();
-    });
 
     // 월별 막대 클릭 → 그 달 기준으로 요약 카드·카테고리 요약까지 연동
     $('annualBars').addEventListener('click', function(ev){
