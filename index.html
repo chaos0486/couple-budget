@@ -297,6 +297,7 @@
   .csrow .mm.down{color:#3B8367}
   .csrow .mm.flat{color:#A99C8E}
   .csrow.zero .nm,.csrow.zero .av,.csrow.zero .tot{color:#C0B3A5}
+  .rank .row.zero .nm,.rank .row.zero .pc,.rank .row.zero .am{color:#C0B3A5}
   .csrow.all{background:#FBE5D6;border-radius:10px;padding:11px 10px;margin-bottom:6px;border-bottom:0}
   .csrow.all .nm{font-size:14.5px;font-weight:800;color:#9C4D27}
   .csrow.all .tot{font-size:15.5px;font-weight:800;color:#9C4D27}
@@ -1251,6 +1252,10 @@
     }).join('');
   }
 
+  function catColor(c){
+    return PALETTE[Math.max(0, EXPENSE_CATS.indexOf(c)) % PALETTE.length];
+  }
+
   function renderCategoryStats(box, entries, selectedCat){
     var mainMap = {}, subMap = {}, total = 0;
     entries.forEach(function(e){
@@ -1260,7 +1265,10 @@
       if (pc.sub) subMap[pc.main + '|' + pc.sub] = (subMap[pc.main + '|' + pc.sub] || 0) + e.amount;
       total += e.amount;
     });
-    var list = Object.keys(mainMap).map(function(k){ return { c: k, v: mainMap[k] }; }).sort(function(x, y){ return y.v - x.v; });
+    var cats = EXPENSE_CATS.slice();
+    Object.keys(mainMap).forEach(function(k){ if (cats.indexOf(k) === -1) cats.push(k); });
+    var allList = cats.map(function(k){ return { c: k, v: mainMap[k] || 0 }; }).sort(function(x, y){ return y.v - x.v; });
+    var list = allList.filter(function(o){ return o.v > 0; });
 
     if (!list.length){
       box.innerHTML = '<div class="empty" style="padding:26px 8px"><div class="art">📊</div><div class="t">이번 달 지출 내역이 없어요</div><div class="s">기록을 남기면 카테고리 비중이 보여요</div></div>';
@@ -1268,18 +1276,18 @@
     }
 
     var R = 52, C = 2 * Math.PI * R, off = 0;
-    var segs = list.map(function(o, i){
+    var segs = list.map(function(o){
       var frac = o.v / total;
       var len = Math.max(frac * C - 1.2, 0.6);
-      var s = '<circle cx="66" cy="66" r="' + R + '" fill="none" stroke="' + PALETTE[i % PALETTE.length] + '" stroke-width="18" ' +
+      var s = '<circle cx="66" cy="66" r="' + R + '" fill="none" stroke="' + catColor(o.c) + '" stroke-width="18" ' +
         'stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" stroke-linecap="butt"></circle>';
       off += frac * C;
       return s;
     }).join('');
 
-    var rows = list.map(function(o, i){
-      var pc = Math.round(o.v / total * 100);
-      return '<div class="row"><span class="dot" style="background:' + PALETTE[i % PALETTE.length] + '"></span>' +
+    var rows = allList.map(function(o){
+      var pc = total ? Math.round(o.v / total * 100) : 0;
+      return '<div class="row' + (o.v ? '' : ' zero') + '"><span class="dot" style="background:' + catColor(o.c) + '"></span>' +
         '<span class="nm">' + esc(o.c) + '</span><span class="pc numfont">' + pc + '%</span><span class="am numfont">' + fmt(o.v) + '원</span></div>';
     }).join('');
 
