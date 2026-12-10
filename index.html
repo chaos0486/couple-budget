@@ -2063,6 +2063,7 @@
       var b = ev.target.closest('button[data-scat]');
       if (!b) return;
       state.shopCat = b.getAttribute('data-scat');
+      try { localStorage.setItem('shop.cat', state.shopCat); } catch(e){}
       renderShopSeg();
     });
     $('shopAddBtn').addEventListener('click', addShopItem);
@@ -2112,6 +2113,8 @@
 
     try {
       localStorage.removeItem('budget.author');
+      var sc = localStorage.getItem('shop.cat');
+      if (sc === '식품' || sc === '생필품') state.shopCat = sc;   /* 마지막에 고른 분류를 기억 */
     } catch(e){}
 
     renderTypeToggle();
