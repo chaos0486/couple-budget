@@ -61,7 +61,13 @@
   .brand{
     display:flex;align-items:center;justify-content:center;gap:6px;
     font-size:17px;font-weight:800;color:#B4653C;letter-spacing:-0.03em;margin-bottom:10px;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+    transition:opacity .12s ease,transform .12s ease;
   }
+  /* 상단 이름 탭 → 새로고침 */
+  .brand:active{opacity:.6;transform:scale(.96)}
+  .brand:focus-visible{outline:2px solid #B4653C;outline-offset:4px;border-radius:8px}
+  .brand.reloading{opacity:.45}
   .brand .paw{font-size:16px;filter:saturate(.85)}
   .month-nav{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:14px}
   .month-nav .mlabel{
@@ -503,7 +509,7 @@
 <body>
 
 <header class="app">
-    <div class="brand"><span class="paw">🐾</span>아껴쓰자!!!</div>
+    <div class="brand" id="brandReload" role="button" tabindex="0" aria-label="아껴쓰자!!! — 새로고침" title="새로고침"><span class="paw">🐾</span>아껴쓰자!!!</div>
   <div class="month-nav">
     <button class="mbtn" id="prevMonth" aria-label="이전 달">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
@@ -2071,6 +2077,33 @@
     });
   }
 
+  /* ───────── 상단 이름 탭 → 새로고침 ───────── */
+  var reloading = false;
+  function reloadApp(el){
+    if (reloading) return;
+    reloading = true;
+    if (el) el.classList.add('reloading');
+    setTimeout(function(){
+      try { window.location.reload(); } catch(e){}
+      /* 800ms 뒤에도 이 화면이 살아 있으면 reload가 안 먹은 것 → 서버·저장값에서 다시 그린다 */
+      setTimeout(function(){
+        if (el) el.classList.remove('reloading');
+        reloading = false;
+        try { renderAll(); } catch(e){}
+        try { loadEntries(); } catch(e){}
+        try { loadShop(true); } catch(e){}
+      }, 800);
+    }, 120);
+  }
+  function bindBrandReload(){
+    var brand = document.getElementById('brandReload');
+    if (!brand) return;
+    brand.addEventListener('click', function(){ reloadApp(brand); });
+    brand.addEventListener('keydown', function(ev){
+      if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar'){ ev.preventDefault(); reloadApp(brand); }
+    });
+  }
+
   /* ───────── 시작 ───────── */
   function init(){
     var td = todayKST();
@@ -2091,6 +2124,7 @@
     renderPayment();
     setAmountInput(0);
     bind();
+    bindBrandReload();
     renderAll();
     loadEntries();
     loadShop(true);   /* 사야할거 탭 배지·목록을 미리 받아 둡니다 */
