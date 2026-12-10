@@ -456,6 +456,7 @@
   }
   .toast.err .toast-act{color:#FFE0DC}
   .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+  .toast.show.act{pointer-events:auto;cursor:pointer}
   .toast.err{background:rgba(150,60,45,.96)}
 
   /* ── 탭바 ── */
@@ -805,7 +806,7 @@
     var el = $('toast');
     el.innerHTML = '<span>' + esc(msg) + '</span>' +
       (action ? '<button class="toast-act" type="button">' + esc(action.label) + '</button>' : '');
-    el.className = 'toast show' + (isError ? ' err' : '');
+    el.className = 'toast show' + (isError ? ' err' : '') + (action ? ' act' : '');
     el.onclick = action ? function(){
       clearTimeout(toastTimer);
       hideToast();
