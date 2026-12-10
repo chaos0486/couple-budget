@@ -370,12 +370,28 @@
   }
   .shop-add-btn:active{transform:scale(.94)}
   .shop-add-btn:disabled{opacity:.55}
-  .shop-note-toggle{padding:9px 2px 0;font-size:12.5px;font-weight:700;color:#C9B49E}
-  .shop-note-wrap{margin-top:9px}
-  .shop-note-wrap input{
-    width:100%;border:0;background:#FAF3EA;border-radius:12px;padding:12px 14px;font-size:14px;color:var(--ink);
+
+  /* 2열(식품 / 생필품) */
+  .shop-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-bottom:16px}
+  .shop-col{background:#fff;border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+  .shop-col-head{
+    display:flex;align-items:center;justify-content:space-between;gap:6px;
+    padding:10px 11px;font-size:13px;font-weight:800;color:var(--ink-soft);
+    border-bottom:1px solid var(--line-2);white-space:nowrap;
   }
-  .shop-note-wrap input::placeholder{color:#C4B6A8}
+  .shop-col-head .cnt{
+    flex:0 0 auto;min-width:21px;padding:1px 6px;border-radius:8px;text-align:center;
+    font-size:11.5px;font-weight:800;color:#C4653B;background:#FDF1E8;
+  }
+  .shop-col-head .cnt.zero{color:#BBAE9F;background:#F6EFE6}
+  .shop-col-empty{
+    margin:0;padding:24px 8px;text-align:center;font-size:12px;font-weight:600;color:#C4B6A8;
+  }
+  .shop-hint{
+    text-align:center;padding:18px 14px;margin-bottom:16px;border-radius:18px;
+    background:rgba(255,255,255,.6);border:1.5px dashed #EAD9C6;
+    font-size:13px;font-weight:600;color:var(--sub);line-height:1.55;
+  }
   .shop-sec{margin-bottom:16px}
   .shop-sec-head{
     display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px 8px;
@@ -383,10 +399,6 @@
   }
   .shop-sec-head .cnt{font-size:12px;font-weight:800;color:#C4653B;margin-left:5px}
   .shop-sec-head .clr{font-size:12px;font-weight:800;color:#BEAB97;padding:2px 4px}
-  .shop-done-all{
-    text-align:center;padding:20px 14px;border-radius:18px;background:rgba(255,255,255,.6);
-    border:1.5px dashed #EAD9C6;font-size:14px;font-weight:700;color:var(--sub);
-  }
   .sitems{background:#fff;border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
   .sitem{display:flex;align-items:center;gap:4px;padding:4px 8px 4px 10px;border-bottom:1px solid var(--line-2)}
   .sitem:last-child{border-bottom:0}
@@ -402,15 +414,22 @@
     display:block;max-width:100%;font-size:15.5px;font-weight:700;letter-spacing:-0.01em;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
-  .sitem .nt{display:block;max-width:100%;font-size:12px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sitem.done .nm{text-decoration:line-through;color:#B3A597}
-  .sitem.done .nt{color:#C6B9AB}
   .sitem .del{
     flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
     background:#F7F0E7;color:#BFB1A2;font-size:13px;font-weight:800;line-height:1;
   }
   .sitem .del:active{background:#FBE9E6;color:#C0503F}
-  .cat-filter .cf-cnt{font-size:11px;font-weight:800;opacity:.6;margin-left:1px}
+
+  /* 좌·우 칸 안쪽은 좁으니 조금 더 조밀하게 */
+  .shop-col .sitem{padding:2px 5px 2px 8px}
+  .shop-col .sitem .smain{gap:8px;padding:9px 1px}
+  .shop-col .sitem .ck{flex:0 0 23px;width:23px;height:23px;border-radius:8px;font-size:12px}
+  .shop-col .sitem .nm{
+    font-size:13.5px;line-height:1.3;white-space:normal;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .shop-col .sitem .del{flex:0 0 26px;width:26px;height:26px;font-size:11.5px}
   .sretry{margin-top:14px;padding:10px 16px;border-radius:12px;background:#FAF3EA;font-size:13px;font-weight:800;color:#C4653B}
   .tab .tab-badge{
     position:absolute;top:4px;left:calc(50% + 7px);min-width:17px;height:17px;padding:0 4px;
@@ -619,19 +638,14 @@
     <div class="card shop-add">
       <div class="seg two" id="shopCatSeg">
         <button data-scat="식품" class="on">🥬 식품</button>
-        <button data-scat="생필품">🧴 생필품</button>
+        <button data-scat="생필품">🧻 생필품</button>
       </div>
       <div class="shop-input-row">
         <input id="shopName" type="text" maxlength="60" autocomplete="off" placeholder="품목명 (예: 우유, 계란)" aria-label="품목명">
         <button class="shop-add-btn" id="shopAddBtn" type="button" aria-label="목록에 추가">＋</button>
       </div>
-      <button class="shop-note-toggle" id="shopNoteToggle" type="button">＋ 수량·메모</button>
-      <div class="shop-note-wrap hidden" id="shopNoteWrap">
-        <input id="shopNote" type="text" maxlength="40" autocomplete="off" placeholder="수량·메모 (선택, 예: 2개)" aria-label="수량·메모">
-      </div>
     </div>
 
-    <div class="cat-filter" id="shopFilter"></div>
     <div id="shopBody"></div>
   </section>
 </main>
@@ -765,8 +779,7 @@
     shopItems: [],
     shopLoading: false,
     shopError: null,
-    shopCat: '식품',
-    shopFilter: '전체'
+    shopCat: '식품'
   };
 
   /* ───────── 유틸 ───────── */
@@ -1455,7 +1468,7 @@
 
   /* ───────── 사야할거 ───────── */
   var SHOP_CATS = ['식품','생필품'];
-  var SHOP_EMOJI = { '식품':'🥬', '생필품':'🧴' };
+  var SHOP_EMOJI = { '식품':'🥬', '생필품':'🧻' };
 
   function loadShop(silent){
     if (!silent){ state.shopLoading = true; renderShop(); }
@@ -1482,7 +1495,6 @@
 
   function renderShop(){
     renderShopSeg();
-    renderShopFilter();
     renderShopBody();
     renderShopBadge();
   }
@@ -1501,31 +1513,25 @@
     }
   }
 
-  function renderShopFilter(){
-    var box = $('shopFilter');
-    if (!state.shopItems.length){ box.innerHTML = ''; return; }
-    var counts = { '전체': 0, '식품': 0, '생필품': 0 };
-    state.shopItems.forEach(function(it){
-      if (it.done) return;
-      counts['전체']++;
-      if (counts[it.category] != null) counts[it.category]++;
-    });
-    box.innerHTML = ['전체'].concat(SHOP_CATS).map(function(c){
-      var on = c === state.shopFilter;
-      var emoji = c === '전체' ? '' : SHOP_EMOJI[c] + ' ';
-      return '<button class="chip' + (on ? ' on' : '') + '" data-sfil="' + esc(c) + '">' + emoji + esc(c) +
-        '<span class="cf-cnt">' + counts[c] + '</span></button>';
-    }).join('');
+  function shopTodos(cat){
+    return state.shopItems.filter(function(it){ return !it.done && it.category === cat; });
+  }
+
+  function shopColHTML(cat){
+    var todo = shopTodos(cat);
+    var head = '<div class="shop-col-head"><span>' + (SHOP_EMOJI[cat] || '') + ' ' + esc(cat) + '</span>' +
+      '<span class="cnt' + (todo.length ? '' : ' zero') + '">' + todo.length + '</span></div>';
+    var body = todo.length
+      ? todo.map(shopItemHTML).join('')
+      : '<div class="shop-col-empty">담긴 게 없어요</div>';
+    return '<div class="shop-col">' + head + body + '</div>';
   }
 
   function shopItemHTML(it){
-    var meta = (SHOP_EMOJI[it.category] || '🛒') + ' ' + esc(it.category || '식품');
-    var note = String(it.note || '').trim();
-    if (note) meta += ' · ' + esc(note);
     return '<div class="sitem' + (it.done ? ' done' : '') + '">' +
       '<button class="smain" type="button" data-tog="' + esc(it.id) + '">' +
         '<span class="ck">✓</span>' +
-        '<span class="sbody"><span class="nm">' + esc(it.name) + '</span><span class="nt">' + meta + '</span></span>' +
+        '<span class="sbody"><span class="nm">' + esc(it.name) + '</span></span>' +
       '</button>' +
       '<button class="del" type="button" data-del="' + esc(it.id) + '" aria-label="삭제">✕</button>' +
     '</div>';
@@ -1543,38 +1549,17 @@
       box.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
       return;
     }
+    var html = '<div class="shop-cols">' + SHOP_CATS.map(shopColHTML).join('') + '</div>';
     if (!state.shopItems.length){
-      box.innerHTML = '<div class="empty"><div class="art">🧺</div><div class="t">사야 할 게 없어요</div>' +
-        '<div class="s">위 칸에 품목을 적고 ＋나 엔터를 누르면<br>둘이 함께 보는 목록에 담겨요</div></div>';
-      return;
+      html += '<div class="shop-hint">위 칸에 품목을 적고 ＋나 엔터를 누르면<br>둘이 함께 보는 목록에 담겨요</div>';
     }
-    var list = state.shopItems.filter(function(it){ return state.shopFilter === '전체' || it.category === state.shopFilter; });
-    if (!list.length){
-      box.innerHTML = '<div class="empty" style="padding:30px 16px"><div class="art">🔍</div><div class="t">' + esc(state.shopFilter) + ' 목록이 비어 있어요</div>' +
-        '<div class="s">다른 분류를 보거나 새로 담아 보세요</div></div>';
-      return;
-    }
-    var todo = list.filter(function(it){ return !it.done; });
-    var done = list.filter(function(it){ return it.done; });
-    var html = '';
-    html += todo.length
-      ? '<div class="shop-sec"><div class="shop-sec-head"><span>🛒 장 볼 것<span class="cnt">' + todo.length + '</span></span></div>' +
-        '<div class="sitems">' + todo.map(shopItemHTML).join('') + '</div></div>'
-      : '<div class="shop-sec"><div class="shop-done-all">다 샀어요 🎉</div></div>';
+    var done = state.shopItems.filter(function(it){ return it.done; });
     if (done.length){
       html += '<div class="shop-sec"><div class="shop-sec-head"><span>🧺 다 산 것<span class="cnt">' + done.length + '</span></span>' +
         '<button class="clr" type="button" data-shop-clear>모두 지우기</button></div>' +
         '<div class="sitems">' + done.map(shopItemHTML).join('') + '</div></div>';
     }
     box.innerHTML = html;
-  }
-
-  function toggleShopNote(force){
-    var wrap = $('shopNoteWrap');
-    var open = (typeof force === 'boolean') ? force : wrap.classList.contains('hidden');
-    wrap.classList.toggle('hidden', !open);
-    $('shopNoteToggle').textContent = open ? '− 수량·메모 접기' : '＋ 수량·메모';
-    if (open) setTimeout(function(){ try { $('shopNote').focus(); } catch(e){} }, 60);
   }
 
   function addShopItem(){
@@ -1584,7 +1569,6 @@
     var names = raw.split(/[,\n、]/).map(function(s){ return s.trim(); }).filter(function(s){ return !!s; }).slice(0, 10);
     if (!names.length){ return; }
     var cat = state.shopCat;
-    var note = ($('shopNote').value || '').trim();
     var already = state.shopItems.filter(function(it){ return !it.done && it.category === cat; })
       .map(function(it){ return String(it.name || '').trim(); });
     var toAdd = [], dup = 0;
@@ -1596,13 +1580,11 @@
     var btn = $('shopAddBtn');
     btn.disabled = true;
     var payload = toAdd.map(function(n){
-      return { category: cat, name: n, note: note || null, done: false };
+      return { category: cat, name: n, done: false };
     });
     api(SHOP_TABLE, { method: 'POST', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify(payload) })
       .then(function(){
         el.value = '';
-        $('shopNote').value = '';
-        toggleShopNote(false);
         var msg = (toAdd.length > 1 ? toAdd.length + '개 담았어요 ✓' : '목록에 담았어요 ✓');
         if (dup) msg += ' (' + dup + '개는 이미 있어서 빼봤어요)';
         toast(msg);
@@ -1660,7 +1642,7 @@
   function restoreShopItem(it){
     api(SHOP_TABLE, {
       method: 'POST', headers: { 'Prefer': 'return=minimal' },
-      body: JSON.stringify([{ category: it.category || '식품', name: it.name, note: it.note || null, done: !!it.done }])
+      body: JSON.stringify([{ category: it.category || '식품', name: it.name, done: !!it.done }])
     })
       .then(function(){ toast('되돌렸어요 ✓'); loadShop(true); })
       .catch(function(){ toast('되돌리지 못했어요', true); loadShop(true); });
@@ -2069,19 +2051,6 @@
     $('shopAddBtn').addEventListener('click', addShopItem);
     $('shopName').addEventListener('keydown', function(ev){
       if (ev.key === 'Enter'){ ev.preventDefault(); addShopItem(); }
-    });
-    $('shopNote').addEventListener('keydown', function(ev){
-      if (ev.key === 'Enter'){ ev.preventDefault(); addShopItem(); }
-    });
-    $('shopNoteToggle').addEventListener('click', function(){ toggleShopNote(); });
-    $('shopFilter').addEventListener('click', function(ev){
-      var b = ev.target.closest('button[data-sfil]');
-      if (!b) return;
-      var c = b.getAttribute('data-sfil');
-      if (c === state.shopFilter) return;
-      state.shopFilter = c;
-      renderShopFilter();
-      renderShopBody();
     });
     $('shopBody').addEventListener('click', function(ev){
       if (ev.target.closest('[data-shop-retry]')){ loadShop(); return; }
